@@ -36,8 +36,13 @@ mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, ENTRY, "utf8");
 
-// Prove the bytes survived the round trip.
+// Prove the bytes survived the round trip: exact text, exact byte
+// length, and no trailing newline or whitespace crept in.
 const back = readFileSync(outPath, "utf8");
 if (back !== ENTRY) fail("round-trip mismatch");
+if (Buffer.byteLength(back, "utf8") !== Buffer.byteLength(ENTRY, "utf8")) {
+  fail("round-trip byte-length mismatch");
+}
+if (back !== back.trimEnd()) fail("entry has trailing whitespace");
 console.log(`wrote ${outPath} (${chars.length} characters, ${ENTRY.split(/\s+/).length} words)`);
 console.log(ENTRY);
